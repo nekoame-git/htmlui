@@ -13,6 +13,7 @@ import Row from "react-bootstrap/Row";
 import Table from "react-bootstrap/Table";
 import { handleChange, stateProperty, valueToNumber } from "../../forms";
 import { RequiredField } from "../../forms/RequiredField";
+import { blurActiveElement } from "../../utils/uiutil";
 
 const notificationMethods = {
   email: { displayName: "E-mail", editor: EmailNotificationMethod },
@@ -302,7 +303,7 @@ export class NotificationEditor extends Component {
           </Row>
         )}
         <Row>
-          <Dropdown>
+          <Dropdown onSelect={blurActiveElement}>
             <Dropdown.Toggle size="sm" variant="primary" id="newProfileButton">
               Create New Profile
             </Dropdown.Toggle>

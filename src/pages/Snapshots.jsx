@@ -12,7 +12,7 @@ import Spinner from "react-bootstrap/Spinner";
 import { Link } from "react-router";
 import KopiaTable from "../components/KopiaTable";
 import { compare, formatOwnerName, sizeDisplayName } from "../utils/formatutils";
-import { errorAlert, redirect, sizeWithFailures } from "../utils/uiutil";
+import { errorAlert, blurActiveElement, redirect, sizeWithFailures } from "../utils/uiutil";
 import { policyEditorURL, sourceQueryStringParams } from "../utils/policyutil";
 import { CLIEquivalent } from "../components/CLIEquivalent";
 import { UIPreferencesContext } from "../contexts/UIPreferencesContext";
@@ -413,7 +413,7 @@ export class Snapshots extends Component {
             {this.state.multiUser && (
               <>
                 <Col xs="auto">
-                  <Dropdown>
+                  <Dropdown onSelect={blurActiveElement}>
                     <Dropdown.Toggle size="sm" variant="primary" id="dropdown-basic">
                       <FontAwesomeIcon icon={faUserFriends} />
                       &nbsp;{this.state.selectedOwner}

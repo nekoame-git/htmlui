@@ -52,6 +52,7 @@ class SnapshotHistoryInternal extends Component {
     };
 
     this.fetchSnapshots = this.fetchSnapshots.bind(this);
+    this.syncButtonRef = React.createRef();
     this.toggleShowHidden = this.toggleShowHidden.bind(this);
     this.isSelected = this.isSelected.bind(this);
     this.toggleSelected = this.toggleSelected.bind(this);
@@ -208,14 +209,17 @@ class SnapshotHistoryInternal extends Component {
     axios
       .get(u)
       .then((result) => {
-        this.setState({
-          snapshots: result.data.snapshots,
-          selectedSnapshotManifestIDs: {},
-          unfilteredCount: result.data.unfilteredCount,
-          uniqueCount: result.data.uniqueCount,
-          isLoading: false,
-          isRefreshing: false,
-        });
+        this.setState(
+          {
+            snapshots: result.data.snapshots,
+            selectedSnapshotManifestIDs: {},
+            unfilteredCount: result.data.unfilteredCount,
+            uniqueCount: result.data.uniqueCount,
+            isLoading: false,
+            isRefreshing: false,
+          },
+          () => this.syncButtonRef.current?.blur(),
+        );
       })
       .catch((error) =>
         this.setState({
@@ -487,11 +491,23 @@ class SnapshotHistoryInternal extends Component {
           </Col>
           <Col></Col>
           <Col xs="auto">
-            <Button size="sm" variant="primary">
+            <Button
+              ref={this.syncButtonRef}
+              data-testid="sync-button"
+              size="sm"
+              title="Fetch snapshots"
+              variant="primary"
+              type="button"
+              disabled={this.state.isRefreshing}
+              onClick={(e) => {
+                this.fetchSnapshots();
+                e.currentTarget.blur();
+              }}
+            >
               {this.state.isRefreshing ? (
                 <Spinner animation="border" variant="light" size="sm" />
               ) : (
-                <FontAwesomeIcon icon={faSync} title="Fetch snapshots" onClick={this.fetchSnapshots} />
+                <FontAwesomeIcon icon={faSync} />
               )}
             </Button>
           </Col>

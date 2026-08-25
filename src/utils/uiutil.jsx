@@ -39,6 +39,12 @@ export function redirect(e) {
   }
 }
 
+export function blurActiveElement() {
+  if (document.activeElement instanceof HTMLElement) {
+    document.activeElement.blur();
+  }
+}
+
 export function errorAlert(err, prefix) {
   if (!prefix) {
     prefix = "Error";

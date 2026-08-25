@@ -25,11 +25,16 @@ body {
 }
 
 #kopia .btn:hover,
-#kopia .btn:focus,
 #kopia .btn:active,
 #kopia .btn:disabled {
   color: var(--color-text);
   filter: brightness(80%);
+}
+
+#kopia .btn:focus-visible {
+  color: var(--color-text);
+  filter: brightness(80%);
+  box-shadow: 0 0 0 0.1rem var(--color-primary);
 }
 
 #kopia .btn-primary {
@@ -446,6 +451,10 @@ div.tab-body {
     opacity: 1;
     transform: translateX(-50%) translateY(0) scale(1);
   }
+}
+
+#kopia .pagination .page-link:focus:not(:focus-visible) {
+  box-shadow: none;
 }
 
 .cli-equivalent {

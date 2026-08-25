@@ -11,7 +11,7 @@ import Row from "react-bootstrap/Row";
 import { Link } from "react-router";
 import { handleChange } from "../forms";
 import KopiaTable from "../components/KopiaTable";
-import { redirect } from "../utils/uiutil";
+import { blurActiveElement, redirect } from "../utils/uiutil";
 import { taskStatusSymbol } from "../utils/taskutil";
 
 export class Tasks extends Component {
@@ -138,7 +138,7 @@ export class Tasks extends Component {
           <div className="list-actions">
             <Row>
               <Col xs="auto">
-                <Dropdown>
+                <Dropdown onSelect={blurActiveElement}>
                   <Dropdown.Toggle size="sm" variant="primary">
                     Status: {this.state.showStatus}
                   </Dropdown.Toggle>
@@ -151,7 +151,7 @@ export class Tasks extends Component {
                 </Dropdown>
               </Col>
               <Col xs="auto">
-                <Dropdown>
+                <Dropdown onSelect={blurActiveElement}>
                   <Dropdown.Toggle size="sm" variant="primary">
                     Kind: {this.state.showKind}
                   </Dropdown.Toggle>

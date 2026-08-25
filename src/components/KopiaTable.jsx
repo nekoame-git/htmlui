@@ -10,6 +10,7 @@ import {
   flexRender,
 } from "@tanstack/react-table";
 import { PAGE_SIZES, UIPreferencesContext } from "../contexts/UIPreferencesContext";
+import { blurActiveElement } from "../utils/uiutil";
 import PropTypes from "prop-types";
 
 function paginationItems(count, active, gotoPage) {
@@ -100,7 +101,7 @@ export default function KopiaTable({ columns, data }) {
         )}
       </>
       <>
-        <Dropdown style={{ marginBottom: "1em" }}>
+        <Dropdown style={{ marginBottom: "1em" }} onSelect={blurActiveElement}>
           <Dropdown.Toggle size="sm">Page Size: {pageSize}</Dropdown.Toggle>
           <Dropdown.Menu>
             {PAGE_SIZES.map((pageSize) => (

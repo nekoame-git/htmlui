@@ -14,7 +14,7 @@ import { OptionalDirectory } from "../forms/OptionalDirectory";
 import KopiaTable from "../components/KopiaTable";
 import { CLIEquivalent } from "../components/CLIEquivalent";
 import { compare, formatOwnerName } from "../utils/formatutils";
-import { redirect } from "../utils/uiutil";
+import { blurActiveElement, redirect } from "../utils/uiutil";
 import { checkPolicyPath, policyEditorURL } from "../utils/policyutil";
 import PropTypes from "prop-types";
 
@@ -295,7 +295,7 @@ export class PoliciesInternal extends Component {
             <Form onSubmit={this.editPolicyForPath}>
               <Row>
                 <Col xs="auto">
-                  <Dropdown>
+                  <Dropdown onSelect={blurActiveElement}>
                     <Dropdown.Toggle size="sm" variant="primary" id="dropdown-basic">
                       <FontAwesomeIcon icon={faUserFriends} />
                       &nbsp;{this.state.selectedOwner}
