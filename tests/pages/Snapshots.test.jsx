@@ -171,14 +171,14 @@ describe("Snapshots component", () => {
       expect(screen.getByTitle("Synchronize")).toBeInTheDocument();
     });
 
-    // The sync button contains an icon that has the onClick handler
-    const syncButton = screen.getByTitle("Synchronize");
-    const syncIcon = syncButton.querySelector("svg");
-    await userEvent.click(syncIcon);
+    const syncButton = screen.getByTestId("sync-button");
+    await userEvent.click(syncButton);
 
     await waitFor(() => {
       expect(axiosMock.history.post).toHaveLength(1);
       expect(axiosMock.history.post[0].url).toBe("/api/v1/repo/sync");
+      expect(screen.getByTestId("sync-success-alert")).toBeInTheDocument();
+      expect(screen.getByText(/Synced\./i)).toBeInTheDocument();
     });
 
     unmount();

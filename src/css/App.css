@@ -419,6 +419,35 @@ div.tab-body {
   min-height: 40px;
 }
 
+.sync-toast {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  z-index: 1050;
+  padding: 12px 28px;
+  border-radius: 8px;
+  font-size: 1.2rem;
+  font-weight: 500;
+  color: #fff;
+  background-color: #28a745;
+  border: 1px solid #218838;
+  pointer-events: none;
+  animation: sync-toast-in 0.3s ease-out;
+  transform: translateX(-50%);
+}
+
+@keyframes sync-toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-16px) scale(0.9);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
 .cli-equivalent {
   font-family: monospace;
 }

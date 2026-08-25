@@ -1,4 +1,4 @@
-import { faSync, faUserFriends } from "@fortawesome/free-solid-svg-icons";
+import { faCheckCircle, faSync, faUserFriends } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import axios from "axios";
 import moment from "moment";
@@ -19,6 +19,8 @@ import { UIPreferencesContext } from "../contexts/UIPreferencesContext";
 
 const localSnapshots = "Local Snapshots";
 const allSnapshots = "All Snapshots";
+const SYNC_SUCCESS_MESSAGE = "Synced.";
+const SYNC_SUCCESS_DISMISS_MS = 3000;
 
 export class Snapshots extends Component {
   constructor() {
@@ -34,10 +36,14 @@ export class Snapshots extends Component {
       multiUser: false,
       selectedOwner: null,
       selectedDirectory: "",
+      syncSuccessMessage: null,
     };
 
+    this.syncSuccessTimeout = null;
+    this.syncButtonRef = React.createRef();
     this.sync = this.sync.bind(this);
     this.fetchSourcesWithoutSpinner = this.fetchSourcesWithoutSpinner.bind(this);
+    this.dismissSyncSuccessMessage = this.dismissSyncSuccessMessage.bind(this);
 
     this.cancelSnapshot = this.cancelSnapshot.bind(this);
     this.startSnapshot = this.startSnapshot.bind(this);
@@ -56,35 +62,64 @@ export class Snapshots extends Component {
 
   componentWillUnmount() {
     window.clearInterval(this.interval);
+    window.clearTimeout(this.syncSuccessTimeout);
   }
 
-  fetchSourcesWithoutSpinner() {
-    if (!this.state.isFetching) {
-      this.setState({
-        isFetching: true,
-      });
-      axios
-        .get("/api/v1/sources")
-        .then((result) => {
-          this.setState({
+  fetchSourcesWithoutSpinner(onComplete, force = false) {
+    if (!force && this.state.isFetching) {
+      return;
+    }
+
+    this.setState({
+      isFetching: true,
+    });
+    axios
+      .get("/api/v1/sources")
+      .then((result) => {
+        this.setState(
+          {
             localSourceName: result.data.localUsername + "@" + result.data.localHost,
             multiUser: result.data.multiUser,
             sources: result.data.sources,
             isLoading: false,
             isFetching: false,
             isRefreshing: false,
-          });
-        })
-        .catch((error) => {
-          redirect(error);
-          this.setState({
-            error,
-            isRefreshing: false,
-            isFetching: false,
-            isLoading: false,
-          });
+          },
+          () => {
+            if (onComplete) {
+              onComplete();
+            }
+          },
+        );
+      })
+      .catch((error) => {
+        redirect(error);
+        this.setState({
+          error,
+          isRefreshing: false,
+          isFetching: false,
+          isLoading: false,
         });
+      });
+  }
+
+  dismissSyncSuccessMessage() {
+    if (this.syncSuccessTimeout) {
+      window.clearTimeout(this.syncSuccessTimeout);
+      this.syncSuccessTimeout = null;
     }
+
+    this.setState({ syncSuccessMessage: null });
+  }
+
+  showSyncSuccessMessage() {
+    if (this.syncSuccessTimeout) {
+      window.clearTimeout(this.syncSuccessTimeout);
+    }
+
+    this.setState({ syncSuccessMessage: SYNC_SUCCESS_MESSAGE });
+    this.syncSuccessTimeout = window.setTimeout(this.dismissSyncSuccessMessage, SYNC_SUCCESS_DISMISS_MS);
+    this.syncButtonRef.current?.blur();
   }
 
   selectOwner(owner) {
@@ -98,11 +133,12 @@ export class Snapshots extends Component {
   }
 
   sync() {
+    this.dismissSyncSuccessMessage();
     this.setState({ isRefreshing: true });
     axios
       .post("/api/v1/repo/sync", {})
       .then((_result) => {
-        this.fetchSourcesWithoutSpinner();
+        this.fetchSourcesWithoutSpinner(() => this.showSyncSuccessMessage(), true);
       })
       .catch((error) => {
         errorAlert(error);
@@ -404,16 +440,34 @@ export class Snapshots extends Component {
             </Col>
             <Col></Col>
             <Col xs="auto">
-              <Button size="sm" title="Synchronize" variant="primary">
+              <Button
+                ref={this.syncButtonRef}
+                data-testid="sync-button"
+                size="sm"
+                title="Synchronize"
+                variant="primary"
+                type="button"
+                disabled={this.state.isRefreshing}
+                onClick={(e) => {
+                  this.sync();
+                  e.currentTarget.blur();
+                }}
+              >
                 {this.state.isRefreshing ? (
                   <Spinner animation="border" variant="light" size="sm" />
                 ) : (
-                  <FontAwesomeIcon icon={faSync} onClick={this.sync} />
+                  <FontAwesomeIcon icon={faSync} />
                 )}
               </Button>
             </Col>
           </Row>
         </div>
+
+        {this.state.syncSuccessMessage && (
+          <div className="sync-toast" data-testid="sync-success-alert" role="status">
+            <FontAwesomeIcon icon={faCheckCircle} /> {this.state.syncSuccessMessage}
+          </div>
+        )}
 
         <KopiaTable data={sources} columns={columns} />
         <CLIEquivalent command={`snapshot list`} />
